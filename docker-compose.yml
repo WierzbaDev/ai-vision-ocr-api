@@ -1,0 +1,36 @@
+version: "3.9"
+services:
+  insight-service:
+    build: .
+    image: "insight-service:latest"
+    container_name: insight-service
+    ports:
+      - "0.0.0.0:10000:8000"
+    depends_on:
+      - db
+    env_file:
+      - .env
+    networks:
+      - insight-network
+
+  db:
+    image: "postgres:15"
+    container_name: insight-db
+    ports:
+      - "15432:5432"
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=insight_db
+    volumes:
+      - insight-data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d
+    networks:
+      - insight-network
+
+
+volumes:
+  insight-data:
+
+networks:
+  insight-network:
